@@ -16,7 +16,11 @@ def clean_html(html: str) -> BeautifulSoup:
     for tag in soup.find_all(REMOVE_TAGS):
         tag.decompose()
     for element in soup.find_all(attrs={"class": True}):
-        classes = " ".join(element.get("class", [])).lower()
+        # Removing a matching parent also detaches its descendants. BeautifulSoup
+        # clears their attrs, but they can still be present in this result list.
+        if element.attrs is None:
+            continue
+        classes = " ".join(element.get("class") or []).lower()
         if any(pattern in classes for pattern in REMOVE_CLASS_PATTERNS):
             element.decompose()
     return soup

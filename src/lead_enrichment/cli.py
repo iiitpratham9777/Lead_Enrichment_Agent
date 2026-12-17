@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 import sys
+import traceback
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +17,7 @@ def parse_args():
     group.add_argument("--domains", nargs="+", help="Company domains to enrich")
     group.add_argument("--input", help="Text/JSON file containing domains")
     parser.add_argument("--mock", action="store_true", help="Use deterministic mock LLM")
+    parser.add_argument("--debug", action="store_true", help="Print full error traceback")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT), help="JSON output path")
     return parser.parse_args()
 
@@ -105,4 +107,6 @@ def main():
         sys.exit(130)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
+        if args.debug:
+            traceback.print_exc()
         sys.exit(1)
